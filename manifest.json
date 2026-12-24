@@ -1,0 +1,18 @@
+{
+  "name": "쉬운 반주(MR) · 4성부 악보",
+  "short_name": "쉬운반주",
+  "description": "유튜브 주소만 넣으면 반주(MR) 추출, 조 바꾸기, 4성부 악보까지 한 번에 만드는 어르신용 모바일 앱웹",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fa",
+  "theme_color": "#14325c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

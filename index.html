@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="쉬운반주">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#14325c">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>쉬운 반주(MR) · 4성부 악보</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --navy: #14325c; --blue: #1d4ed8;
+    --green: #047857; --red: #b91c1c; --border: #cbd5e1;
+    --text: #0f172a; --muted: #475569;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 18px; scroll-behavior: smooth; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.48;
+    padding-bottom: calc(34px + env(safe-area-inset-bottom));
+  }
+
+  /* App Header */
+  .appbar {
+    position: sticky; top: 0; z-index: 120;
+    background: var(--navy); color: #fff;
+    padding: calc(11px + env(safe-area-inset-top)) 14px 11px;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.2);
+  }
+  .appbar-inner {
+    max-width: 520px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .app-title { font-size: 1.12rem; font-weight: 900; letter-spacing: -0.3px; }
+  .app-right { display: flex; align-items: center; gap: 6px; }
+  .key-pill {
+    background: #fde047; color: #0f172a; font-weight: 900; font-size: 0.9rem;
+    padding: 4px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .install-pill {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1.5px solid rgba(255,255,255,0.5);
+    border-radius: 999px; padding: 5px 10px; font-size: 0.82rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+
+  /* Mobile Single Column Container */
+  .app-wrap {
+    max-width: 520px; margin: 12px auto 0; padding: 0 12px;
+    display: flex; flex-direction: column; gap: 13px;
+  }
+
+  .card {
+    background: var(--card); border: 2px solid var(--border); border-radius: 18px;
+    padding: 15px; box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+  }
+  .card-title {
+    margin: 0 0 11px; font-size: 1.08rem; font-weight: 900; color: var(--navy);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .step-dot {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--navy); color: #fff; font-size: 0.92rem; font-weight: 900; flex-shrink: 0;
+  }
+
+  .url-input {
+    width: 100%; min-height: 54px; padding: 12px 13px; font-size: 1rem;
+    border: 2px solid #64748b; border-radius: 13px; font-family: inherit; color: var(--text);
+    background: #fff;
+  }
+  .url-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,0.18); }
+
+  .mini-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; margin: 8px 0 10px; }
+  .mini-btn {
+    min-height: 44px; padding: 8px 10px; border-radius: 11px;
+    border: 2px solid var(--border); background: #f8fafc; color: var(--text);
+    font-size: 0.9rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .mini-btn:active { transform: scale(0.98); }
+
+  .big-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 58px; padding: 13px 16px; border-radius: 14px;
+    border: 2px solid var(--border); background: #fff; color: var(--text);
+    font-size: 1.06rem; font-weight: 900; cursor: pointer; font-family: inherit;
+    text-decoration: none; text-align: center; transition: transform .08s;
+  }
+  .big-btn:active { transform: scale(0.98); }
+  .big-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-red { background: var(--red); border-color: var(--red); color: #fff; font-size: 1.1rem; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-navy { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .btn-stop { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+
+  /* Key Control */
+  .key-row { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: stretch; }
+  .key-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #eff6ff; border: 2px solid #93c5fd; border-radius: 13px; padding: 8px 4px;
+    text-align: center;
+  }
+  .key-box strong { font-size: 1.28rem; color: var(--navy); line-height: 1.2; }
+  .key-box span { font-size: 0.82rem; font-weight: 800; color: var(--blue); margin-top: 2px; }
+
+  .chip-row { display: flex; gap: 8px; margin-top: 9px; }
+  .chip-btn {
+    flex: 1; min-height: 46px; padding: 8px 6px; border-radius: 11px;
+    border: 2px solid var(--border); background: #f8fafc; color: var(--text);
+    font-size: 0.9rem; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .chip-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+  /* Progress & Status */
+  .prog-track {
+    width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px;
+    overflow: hidden; margin-top: 11px;
+  }
+  .prog-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #1d4ed8, #047857);
+    transition: width .35s ease;
+  }
+  .info-box {
+    margin-top: 10px; padding: 11px 12px; border-radius: 12px;
+    font-size: 0.92rem; font-weight: 700; line-height: 1.48;
+    background: #eff6ff; border: 1.5px solid #bfdbfe; color: #1e3a8a;
+  }
+  .info-box.ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+  .info-box.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+  .mr-player-box {
+    padding: 12px; background: #ecfdf5; border: 2px solid #6ee7b7; border-radius: 14px;
+    display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px;
+  }
+  .mr-song-name { font-size: 1rem; font-weight: 900; color: #065f46; }
+  audio { width: 100%; height: 46px; }
+
+  /* Sheet Paper */
+  .sheet-paper {
+    background: #fff; border: 2px solid var(--border); border-radius: 16px;
+    padding: 6px; overflow: hidden;
+  }
+  #sheet-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .note-group { cursor: pointer; }
+  .note-group.active-note ellipse,
+  .note-group.active-note path,
+  .note-group.active-note line { fill: #1d4ed8 !important; stroke: #1d4ed8 !important; }
+  .note-group.active-note text.lyric-txt { fill: #1d4ed8 !important; font-weight: 800; }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15,23,42,0.95); color: #fff; padding: 11px 18px; border-radius: 999px;
+    font-size: 0.92rem; font-weight: 800; opacity: 0; pointer-events: none;
+    transition: all .22s ease; z-index: 1400; text-align: center; max-width: 92vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 1300; background: rgba(15,23,42,0.78);
+    display: flex; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-card {
+    background: #fff; border-radius: 18px; width: 100%; max-width: 480px; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 15px; background: #f8fafc; border-bottom: 1px solid var(--border);
+    font-size: 1rem; font-weight: 900;
+  }
+  .modal-body { padding: 14px; overflow-y: auto; }
+  .modal-body img { width: 100%; height: auto; border-radius: 10px; display: block; background: #fff; border: 1px solid var(--border); }
+  .modal-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+
+  /* Tiny Admin Footer */
+  .admin-wrap { text-align: center; font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
+  .admin-wrap summary { cursor: pointer; }
+  .admin-panel {
+    margin-top: 8px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px;
+    padding: 10px; text-align: left; display: flex; flex-direction: column; gap: 8px;
+  }
+  .admin-panel input[type="text"] {
+    width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.85rem;
+  }
+  .admin-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .admin-btn {
+    padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+    background: #f8fafc; color: #334155; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+
+  @media print {
+    @page { size: A4 portrait; margin: 5mm; }
+    body { background: #fff !important; padding: 0 !important; }
+    .appbar, .no-print, .toast, .admin-wrap { display: none !important; }
+    .app-wrap { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .sheet-paper { border: none !important; padding: 0 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="appbar no-print">
+  <div class="appbar-inner">
+    <span class="app-title">🎵 쉬운 반주·악보</span>
+    <div class="app-right">
+      <span class="key-pill" id="topKeyBadge">F 키</span>
+      <button class="install-pill" id="btnInstallApp">📲 앱 설치</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-wrap">
+
+  <!-- 1단계: 유튜브 링크 입력 → 원클릭 MR + 4성부 악보 -->
+  <section class="card no-print">
+    <h2 class="card-title"><span class="step-dot">1</span>유튜브 주소 넣고 한 번만 누르세요</h2>
+    <input type="url" id="ytUrlInput" class="url-input"
+           value="https://www.youtube.com/watch?v=Y8WrQ_NxmFk"
+           placeholder="여기에 유튜브 주소를 붙여넣으세요">
+    <div class="mini-row">
+      <button type="button" class="mini-btn" id="btnPasteUrl">📋 복사한 주소 넣기</button>
+      <button type="button" class="mini-btn" id="btnClearUrl">✕ 주소 지우기</button>
+    </div>
+    <button type="button" class="big-btn btn-red" id="btnStartAll">
+      🎵 반주(MR) + 4성부 악보 만들기
+    </button>
+
+    <div id="progWrap" class="hidden">
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div class="info-box" id="progStepTxt">준비 중입니다...</div>
+    </div>
+    <div id="statusMsgBox" class="info-box hidden"></div>
+  </section>
+
+  <!-- 2단계: 반주(MR) 듣기 · 저장 · 조(높낮이) 바꾸기 -->
+  <section class="card no-print" id="resultSection">
+    <h2 class="card-title"><span class="step-dot">2</span>반주 듣기 · 저장 · 높낮이 바꾸기</h2>
+
+    <div id="mrResultBox" class="mr-player-box hidden">
+      <div class="mr-song-name" id="mrResultTitle">✅ 반주 완성!</div>
+      <audio id="mrResultAudio" controls playsinline preload="metadata"></audio>
+      <a class="big-btn btn-green" id="btnDownloadMr" href="#" download="반주_MR.mp3">
+        💾 반주(MR) 파일 저장하기
+      </a>
+    </div>
+
+    <div class="key-row">
+      <button type="button" class="big-btn" id="btnKeyDown" style="min-height:56px; padding:8px;">▼ 낮게</button>
+      <div class="key-box">
+        <strong id="keyBigLabel">F 키</strong>
+        <span id="keySmallDesc">원곡보다 1키 낮음</span>
+      </div>
+      <button type="button" class="big-btn" id="btnKeyUp" style="min-height:56px; padding:8px;">▲ 높게</button>
+    </div>
+    <div class="chip-row">
+      <button type="button" class="chip-btn" id="btnKeyOrig">원래 조로</button>
+      <button type="button" class="chip-btn active" id="btnKeyEasy">1키 낮게 (편하게)</button>
+    </div>
+    <div style="margin-top:8px; font-size:0.84rem; color:var(--muted); font-weight:700; text-align:center;">
+      높낮이를 바꾸면 위 반주(MR)와 아래 4성부 악보가 함께 바뀝니다.
+    </div>
+  </section>
+
+  <!-- 3단계: 4성부 악보 보기 · 피아노 듣기 · 저장 -->
+  <section class="card no-print">
+    <h2 class="card-title"><span class="step-dot">3</span>4성부 악보 듣기 · 저장</h2>
+
+    <div class="chip-row" style="margin-top:0; margin-bottom:10px;">
+      <button type="button" class="chip-btn active" id="btnViewSatb">🎹 4성부 악보</button>
+      <button type="button" class="chip-btn" id="btnViewLead">🎤 큰 글씨 노래만</button>
+    </div>
+
+    <button type="button" class="big-btn btn-blue" id="btnPlayScore" style="margin-bottom:8px;">
+      ▶ 이 악보 피아노로 듣기
+    </button>
+    <div class="grid-3" style="margin-bottom:10px;">
+      <button type="button" class="chip-btn speed-btn" data-scale="0.86">천천히</button>
+      <button type="button" class="chip-btn speed-btn active" data-scale="1.0">보통</button>
+      <button type="button" class="chip-btn speed-btn" data-scale="1.14">빠르게</button>
+    </div>
+    <div id="synthAudioWrap" class="mr-player-box hidden" style="background:#eff6ff; border-color:#93c5fd;">
+      <audio id="synthAudioPlayer" controls playsinline></audio>
+      <button type="button" class="big-btn btn-green" id="btnDlScoreWav" style="min-height:48px; font-size:0.96rem;">
+        💾 악보 피아노 소리 저장
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" class="big-btn btn-green" id="btnPng" style="min-height:52px; font-size:0.96rem;">📷 악보 사진 저장</button>
+      <button type="button" class="big-btn btn-navy" id="btnPrint" style="min-height:52px; font-size:0.96rem;">🖨️ 인쇄 · PDF</button>
+    </div>
+  </section>
+
+  <!-- 4성부 악보 출력 영역 -->
+  <main class="sheet-paper">
+    <svg id="sheet-svg" viewBox="0 0 980 1200" xmlns="http://www.w3.org/2000/svg"></svg>
+  </main>
+
+  <!-- 운영자용 설정 (접어둠) -->
+  <details class="admin-wrap no-print">
+    <summary>운영자용 설정 (어르신은 누르지 않으셔도 됩니다)</summary>
+    <div class="admin-panel">
+      <div id="adminHealthTxt" style="font-weight:800; color:#334155;">서버 상태 확인 중...</div>
+      <input type="text" id="apiBaseInput" placeholder="외부 서버 주소 (같은 서버면 비워두기)">
+      <div class="admin-btn-row">
+        <button type="button" class="admin-btn" id="btnSaveApiBase">주소 저장</button>
+        <label class="admin-btn">
+          cookies.txt 등록
+          <input type="file" id="cookieFileInput" accept=".txt" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </details>
+
+</div>
+
+<!-- 악보 사진 저장 모달 -->
+<div class="modal-bg hidden no-print" id="saveModalBg" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>악보 사진 저장하기</span>
+      <button type="button" class="mini-btn" id="btnCloseSaveModal" style="min-height:36px; padding:4px 12px;">닫기</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-box" id="saveModalTip" style="margin-top:0; margin-bottom:10px;">
+        아래 악보 사진을 손가락으로 꾹 눌러 [사진 저장]을 선택해 주세요.
+      </div>
+      <img id="saveModalImg" src="" alt="악보 사진">
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="big-btn btn-green" id="btnModalShare" style="min-height:48px; font-size:0.95rem; display:none;">사진첩·공유</button>
+      <a class="big-btn btn-blue" id="btnModalDownload" href="#" download="4성부_악보.png" style="min-height:48px; font-size:0.95rem;">파일 받기</a>
+      <button type="button" class="big-btn" id="btnModalPrint" style="min-height:48px; font-size:0.95rem;">인쇄·PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- 앱 설치 안내 모달 (아이폰 / 수동 안내) -->
+<div class="modal-bg hidden no-print" id="installModalBg" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>📲 휴대폰 바탕화면에 앱 추가</span>
+      <button type="button" class="mini-btn" id="btnCloseInstallModal" style="min-height:36px; padding:4px 12px;">닫기</button>
+    </div>
+    <div class="modal-body" style="font-size:0.96rem; line-height:1.65;">
+      <p style="margin-top:0;"><strong>아이폰(Safari):</strong></p>
+      <ol style="padding-left:20px; margin-top:4px;">
+        <li>화면 맨 아래 가운데 <strong>공유 버튼(□↑)</strong>을 누릅니다.</li>
+        <li>조금 내려서 <strong>[홈 화면에 추가]</strong>를 누릅니다.</li>
+        <li>오른쪽 위 <strong>[추가]</strong>를 누르면 바탕화면에 앱 아이콘이 생깁니다!</li>
+      </ol>
+      <p style="margin-bottom:4px;"><strong>안드로이드(크롬·삼성인터넷):</strong></p>
+      <ol style="padding-left:20px; margin-top:4px; margin-bottom:0;">
+        <li>오른쪽 위 <strong>점 3개(⋮)</strong> 또는 아래 메뉴(≡)를 누릅니다.</li>
+        <li><strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong>를 누릅니다.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 12 Major Keys Definition (Generic for ANY song!)
+const KEYS_12 = {
+  C:  { pc:0,  label:'C',  sigType:'none',  tSteps:[],            bSteps:[],            preferFlat:false, scale:{C:0,D:0,E:0,F:0,G:0,A:0,B:0} },
+  Db: { pc:1,  label:'D♭', sigType:'flat',  tSteps:[4,1,5,2,6],   bSteps:[6,3,7,4,8],   preferFlat:true,  scale:{C:0,D:-1,E:-1,F:0,G:-1,A:-1,B:-1} },
+  D:  { pc:2,  label:'D',  sigType:'sharp', tSteps:[0,3],         bSteps:[2,5],         preferFlat:false, scale:{C:1,D:0,E:0,F:1,G:0,A:0,B:0} },
+  Eb: { pc:3,  label:'E♭', sigType:'flat',  tSteps:[4,1,5],       bSteps:[6,3,7],       preferFlat:true,  scale:{C:0,D:0,E:-1,F:0,G:0,A:-1,B:-1} },
+  E:  { pc:4,  label:'E',  sigType:'sharp', tSteps:[0,3,-1,2],    bSteps:[2,5,1,4],     preferFlat:false, scale:{C:1,D:1,E:0,F:1,G:1,A:0,B:0} },
+  F:  { pc:5,  label:'F',  sigType:'flat',  tSteps:[4],           bSteps:[6],           preferFlat:true,  scale:{C:0,D:0,E:0,F:0,G:0,A:0,B:-1} },
+  Gb: { pc:6,  label:'G♭', sigType:'flat',  tSteps:[4,1,5,2,6,3], bSteps:[6,3,7,4,8,5], preferFlat:true,  scale:{C:-1,D:-1,E:-1,F:0,G:-1,A:-1,B:-1} },
+  G:  { pc:7,  label:'G',  sigType:'sharp', tSteps:[0],           bSteps:[2],           preferFlat:false, scale:{C:0,D:0,E:0,F:1,G:0,A:0,B:0} },
+  Ab: { pc:8,  label:'A♭', sigType:'flat',  tSteps:[4,1,5,2],     bSteps:[6,3,7,4],     preferFlat:true,  scale:{C:0,D:-1,E:-1,F:0,G:0,A:-1,B:-1} },
+  A:  { pc:9,  label:'A',  sigType:'sharp', tSteps:[0,3,-1],      bSteps:[2,5,1],       preferFlat:false, scale:{C:1,D:0,E:0,F:1,G:1,A:0,B:0} },
+  Bb: { pc:10, label:'B♭', sigType:'flat',  tSteps:[4,1],         bSteps:[6,3],         preferFlat:true,  scale:{C:0,D:0,E:-1,F:0,G:0,A:0,B:-1} },
+  B:  { pc:11, label:'B',  sigType:'sharp', tSteps:[0,3,-1,2,5],  bSteps:[2,5,1,4,7],   preferFlat:false, scale:{C:1,D:1,E:0,F:1,G:1,A:1,B:0} }
+};
+const PC_TO_KEY = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const LETTERS = ['C','D','E','F','G','A','B'];
+const LSEMI = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+const NOTE_SEMI = { C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11 };
+const SHARP_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_NAMES  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+
+// Built-in default demo song (so app opens immediately with playable 4-part score!)
+const DEMO_SCORE = {"title": "주의 은혜라", "composer": "작사·작곡 이권희 (유튜브 김종섭 피아노 선율 기반 4성부)", "originalKey": "G", "defaultKey": "F", "timeSig": "4/4", "defaultBpm": 66, "sectionLabels": {"0": "Intro · 피아노 전주 (0:01)", "1": "Verse 1 (0:18)", "3": "Verse 1-2 (0:47)", "5": "Chorus 1 · 후렴 (1:14)", "7": "Chorus 2 (1:43)"}, "systems": [[[["B4", 0.5, "", "G", false], ["D5", 0.5, "", null, false], ["A4", 0.5, "", null, false], ["G4", 0.5, "", null, false], ["A4", 0.5, "", "G/B", false], ["B4", 0.5, "", null, false], ["D5", 1.0, "", null, false]], [["E5", 1.0, "", "C", false], ["D5", 0.5, "", null, false], ["C5", 0.5, "", null, false], ["B4", 1.0, "", "G/B", false], ["G4", 1.0, "", null, false]], [["C5", 0.5, "", "Am7", false], ["B4", 0.5, "", null, false], ["A4", 1.0, "", null, false], ["G4", 0.5, "", null, false], ["A4", 0.5, "", null, false], ["B4", 1.0, "", null, false]], [["A4", 2.0, "", "D7sus4", false], ["F#4", 1.0, "", "D", false], ["R", 0.5, "", null, false], ["D4", 0.5, "한", null, false]]], [[["D4", 0.5, "순", "G", false], ["G4", 0.25, "간", null, false], ["G4", 0.25, "도", null, true], ["G4", 0.5, "-", null, false], ["G4", 0.25, "주", null, false], ["A4", 0.25, "의", null, false], ["B4", 0.5, "은", "G/B", false], ["A4", 0.25, "혜", null, false], ["G4", 0.25, "아", null, true], ["G4", 0.5, "-", null, false], ["F#4", 0.5, "니", null, false]], [["E4", 3.0, "면", "C", false], ["R", 0.5, "", null, false], ["E4", 0.5, "살", "G/B", false]], [["E4", 0.5, "아", "Am7", false], ["A4", 0.25, "갈", null, false], ["A4", 0.25, "수", null, true], ["A4", 0.5, "-", null, false], ["B4", 0.25, "없", null, false], ["C5", 0.25, "는", null, true], ["C5", 0.5, "-", null, false], ["B4", 0.25, "나", null, false], ["A4", 0.25, "이", null, true], ["A4", 0.5, "-", null, false], ["G4", 0.5, "기", null, false]], [["F#4", 3.0, "에", "D", false], ["R", 0.5, "", null, false], ["D4", 0.5, "나", null, false]]], [[["D4", 0.5, "오", "Bm7", false], ["B4", 0.25, "늘", null, false], ["B4", 0.25, "도", null, true], ["B4", 0.75, "-", null, false], ["B4", 0.25, "주", null, false], ["C5", 0.5, "님", "B/D#", false], ["B4", 0.5, "의", null, false], ["A4", 0.5, "은", null, false], ["B4", 0.5, "혜", null, false]], [["A4", 0.5, "구", "Em7", false], ["G4", 0.25, "하", null, false], ["G4", 0.25, "네", null, true], ["G4", 2.0, "-", null, false], ["R", 0.5, "", null, false], ["A4", 0.25, "오", null, false], ["B4", 0.25, "직", null, false]], [["C5", 0.5, "주", "Am7", false], ["C5", 0.25, "님", null, false], ["C5", 0.25, "만", null, true], ["C5", 0.75, "-", null, false], ["B4", 0.25, "내", null, false], ["A4", 0.5, "삶", "A/C#", false], ["E4", 0.5, "의", null, false], ["E4", 0.5, "인", null, false], ["G4", 0.25, "도", null, false], ["A4", 0.25, "자", null, true]], [["A4", 3.0, "-", "D", false], ["R", 0.5, "", null, false], ["D4", 0.5, "깨", null, false]]], [[["D4", 0.5, "어", "G", false], ["G4", 0.25, "지", null, false], ["G4", 0.25, "고", null, true], ["G4", 0.75, "-", null, false], ["A4", 0.25, "상", null, false], ["B4", 0.5, "한", "G/B", false], ["A4", 0.25, "나", null, false], ["G4", 0.25, "의", null, true], ["G4", 0.5, "-", null, false], ["F#4", 0.5, "영", null, false]], [["E4", 3.0, "혼", "C", false], ["R", 0.5, "", null, false], ["E4", 0.5, "그", "G/B", false]], [["E4", 0.5, "두", "Am7", false], ["A4", 0.25, "팔", null, false], ["A4", 0.25, "로", null, true], ["A4", 0.75, "-", null, false], ["B4", 0.25, "날", null, false], ["C5", 0.5, "안", null, false], ["B4", 0.25, "아", null, false], ["A4", 0.25, "주", null, true], ["A4", 0.5, "-", null, false], ["G4", 0.5, "시", null, false]], [["F#4", 3.0, "네", "D", false], ["R", 0.5, "", null, false], ["D4", 0.5, "오", null, false]]], [[["D4", 0.5, "늘", "Bm7", false], ["B4", 0.25, "도", null, false], ["B4", 0.25, "나", null, true], ["B4", 0.75, "-", null, false], ["B4", 0.25, "오", null, false], ["C5", 0.5, "직", "B/D#", false], ["B4", 0.25, "주", null, false], ["A4", 0.25, "님", null, true], ["A4", 0.5, "-", null, false], ["B4", 0.5, "노", null, false]], [["G4", 0.5, "래", "Em7", false], ["A4", 0.5, "하", null, false], ["B4", 0.5, "는", null, false], ["C5", 0.5, "것", null, true], ["C5", 2.0, "-", "C", false, "G/B"]], [["B4", 0.5, "주", "Am7", false], ["A4", 0.25, "님", null, false], ["A4", 0.25, "의", null, true], ["A4", 1.0, "-", null, false], ["G4", 0.5, "크", "C/D", false], ["B4", 0.5, "신", null, false], ["A4", 0.5, "은", null, false], ["G4", 0.25, "혜", null, false], ["G4", 0.25, "라", null, true]], [["G4", 3.0, "-", "G", false], ["B4", 0.75, "주", "C/D", false], ["A4", 0.25, "의", null, false]]], [[["A4", 0.5, "은", "G", false], ["G4", 0.25, "혜", null, false], ["G4", 0.25, "라", null, true], ["G4", 1.0, "-", null, false], ["G4", 0.5, "주", null, false], ["A4", 0.5, "의", null, false], ["B4", 0.5, "은", null, false], ["G4", 0.5, "혜", null, false]], [["D5", 3.0, "라", "D", false], ["B4", 0.5, "내", null, false], ["D5", 0.5, "삶", null, false]], [["E5", 1.5, "은", "C", false], ["E5", 0.25, "주", null, false], ["E5", 0.25, "의", null, false], ["E5", 0.5, "살", "D", false], ["D5", 0.5, "아", null, false], ["D5", 0.5, "계", null, false], ["C5", 0.5, "신", null, false]], [["B4", 0.5, "증", "G", false], ["D5", 0.5, "거", null, true], ["D5", 2.0, "-", null, false], ["A4", 0.5, "그", null, false], ["B4", 0.5, "피", null, false]]], [[["C5", 0.5, "로", "Am7", false], ["D5", 0.5, "날", null, false], ["B4", 0.5, "사", "Am/G", false], ["C5", 0.5, "셨", null, false], ["A4", 1.5, "네", "D/F#", false], ["G4", 0.25, "영", null, false], ["A4", 0.25, "원", null, false]], [["B4", 0.5, "한", "G", false], ["C5", 0.5, "생", null, false], ["D5", 0.5, "명", "D/F#", false], ["A4", 0.5, "주", null, false], ["G4", 1.0, "신", "Em7", true], ["G4", 0.5, "-", null, false], ["B4", 0.25, "모", null, false], ["A4", 0.25, "-", null, false]], [["A4", 0.5, "든", "Am7", false], ["G4", 0.25, "것", null, false], ["G4", 0.25, "이", null, true], ["G4", 1.0, "-", null, false], ["E5", 0.5, "주", "A/C#", false], ["E5", 0.25, "의", null, false], ["E5", 0.25, "은", null, true], ["E5", 0.5, "-", null, false], ["D5", 0.25, "혜", null, false], ["D5", 0.25, "라", null, true]], [["D5", 3.0, "-", "D", false], ["B4", 0.75, "주", "C/D", false], ["A4", 0.25, "의", null, false]]], [[["A4", 0.5, "은", "G", false], ["G4", 0.25, "혜", null, false], ["G4", 0.25, "라", null, true], ["G4", 1.0, "-", null, false], ["G4", 0.5, "주", null, false], ["A4", 0.5, "의", null, false], ["B4", 0.5, "은", null, false], ["G4", 0.5, "혜", null, false]], [["D5", 3.0, "라", "D", false], ["B4", 0.5, "값", null, false], ["D5", 0.5, "없", null, false]], [["E5", 1.5, "이", "C", false], ["E5", 0.25, "내", null, false], ["E5", 0.25, "게", null, false], ["E5", 0.5, "부", "D", false], ["D5", 0.5, "어", null, false], ["D5", 0.5, "주", null, false], ["C5", 0.5, "신", null, false]], [["B4", 0.5, "은", "G", false], ["D5", 0.5, "혜", null, true], ["D5", 2.0, "-", null, false], ["A4", 0.5, "영", "G#dim", false], ["B4", 0.5, "원", null, false]]], [[["C5", 0.5, "히", "Am7", false], ["D5", 0.5, "찬", null, false], ["B4", 0.5, "양", "Am/G", false], ["C5", 0.5, "하", null, false], ["A4", 1.5, "리", "D/F#", false], ["G4", 0.25, "오", null, false], ["A4", 0.25, "직", null, false]], [["B4", 0.5, "주", "G", false], ["C5", 0.5, "만", null, false], ["D5", 0.5, "따", "D/F#", false], ["A4", 0.5, "르", null, false], ["G4", 2.0, "리", "Em7", false]], [["C5", 0.5, "주", "Am7", false], ["B4", 0.5, "님", null, false], ["A4", 0.5, "앞", null, false], ["G4", 0.5, "에", null, true], ["G4", 0.5, "-", "C/D", false], ["G4", 0.5, "설", null, false], ["B4", 0.5, "때", null, false], ["A4", 0.5, "까", null, false]], [["G4", 4.0, "지", "G", false]]]], "satb": [[[0.0, 1.0, "G", "G4", "D3", "G2"], [1.0, 1.0, null, "D4", "G3", "G2"], [2.0, 1.0, "G/B", "D4", "G3", "B2"], [3.0, 1.0, null, "G4", "D3", "B2"]], [[0.0, 1.0, "C", "G4", "G3", "C3"], [1.0, 1.0, null, "G4", "E3", "C3"], [2.0, 1.0, "G/B", "D4", "G3", "B2"], [3.0, 1.0, null, "D4", "G3", "B2"]], [[0.0, 1.0, "Am7", "E4", "E3", "A2"], [1.0, 1.0, null, "E4", "G3", "A2"], [2.0, 1.0, null, "E4", "G3", "A2"], [3.0, 1.0, null, "G4", "E3", "A2"]], [[0.0, 1.0, "D7sus4", "E4", "C4", "D3"], [1.0, 1.0, null, "D4", "A3", "D3"], [2.0, 1.0, "D", "D4", "A3", "D3"], [3.0, 1.0, null, null, null, null]], [[0.0, 1.0, "G", "B3", "D3", "G2"], [1.0, 1.0, null, "D4", "G3", "G2"], [2.0, 1.0, "G/B", "D4", "G3", "B2"], [3.0, 1.0, null, "D4", "G3", "B2"]], [[0.0, 1.0, "C", "C4", "G3", "C3"], [1.0, 1.0, null, "B3", "G3", "C3"], [2.0, 1.0, null, "C4", "G3", "C3"], [3.0, 0.5, null, null, null, null], [3.5, 0.5, "G/B", "B3", "G3", "B2"]], [[0.0, 1.0, "Am7", "C4", "E3", "A2"], [1.0, 1.0, null, "E4", "G3", "A2"], [2.0, 1.0, null, "E4", "A3", "A2"], [3.0, 1.0, null, "E4", "G3", "A2"]], [[0.0, 1.0, "D", "D4", "A3", "D3"], [1.0, 1.0, null, "C4", "A3", "D3"], [2.0, 1.0, null, "D4", "A3", "D3"], [3.0, 1.0, null, null, null, null]], [[0.0, 1.0, "Bm7", "B3", "F#3", "B2"], [1.0, 1.0, null, "F#4", "A3", "B2"], [2.0, 1.0, "B/D#", "F#4", "B3", "D#3"], [3.0, 1.0, null, "F#4", "A3", "D#3"]], [[0.0, 1.0, "Em7", "E4", "B2", "E2"], [1.0, 1.0, null, "D4", "B2", "E2"], [2.0, 1.0, null, "E4", "D3", "E2"], [3.0, 1.0, null, "D4", "B2", "E2"]], [[0.0, 1.0, "Am7", "E4", "G3", "A2"], [1.0, 1.0, null, "G4", "A3", "A2"], [2.0, 1.0, "A/C#", "C#4", "A3", "C#3"], [3.0, 1.0, null, "C#4", "G3", "C#3"]], [[0.0, 1.0, "D", "F#4", "A3", "D3"], [1.0, 1.0, null, "E4", "A3", "D3"], [2.0, 1.0, null, "F#4", "A3", "D3"], [3.0, 1.0, null, null, null, null]], [[0.0, 1.0, "G", "B3", "D3", "G2"], [1.0, 1.0, null, "D4", "G3", "G2"], [2.0, 1.0, "G/B", "D4", "G3", "B2"], [3.0, 1.0, null, "D4", "G3", "B2"]], [[0.0, 1.0, "C", "C4", "G3", "C3"], [1.0, 1.0, null, "B3", "G3", "C3"], [2.0, 1.0, null, "C4", "G3", "C3"], [3.0, 0.5, null, null, null, null], [3.5, 0.5, "G/B", "B3", "G3", "B2"]], [[0.0, 1.0, "Am7", "C4", "E3", "A2"], [1.0, 1.0, null, "E4", "G3", "A2"], [2.0, 1.0, null, "E4", "A3", "A2"], [3.0, 1.0, null, "E4", "G3", "A2"]], [[0.0, 1.0, "D", "D4", "A3", "D3"], [1.0, 1.0, null, "C4", "A3", "D3"], [2.0, 1.0, null, "D4", "A3", "D3"], [3.0, 1.0, null, null, null, null]], [[0.0, 1.0, "Bm7", "B3", "F#3", "B2"], [1.0, 1.0, null, "F#4", "A3", "B2"], [2.0, 1.0, "B/D#", "F#4", "B3", "D#3"], [3.0, 1.0, null, "F#4", "A3", "D#3"]], [[0.0, 1.0, "Em7", "E4", "B2", "E2"], [1.0, 1.0, null, "E4", "D3", "E2"], [2.0, 1.0, "C", "G4", "G3", "C3"], [3.0, 1.0, "G/B", "G4", "G3", "B2"]], [[0.0, 1.0, "Am7", "E4", "G3", "A2"], [1.0, 1.0, null, "E4", "A3", "A2"], [2.0, 1.0, "C/D", "E4", "C4", "D3"], [3.0, 1.0, null, "E4", "C4", "D3"]], [[0.0, 1.0, "G", "D4", "D3", "G2"], [1.0, 1.0, null, "C4", "E3", "G2"], [2.0, 1.0, null, "D4", "G3", "G2"], [3.0, 1.0, "C/D", "E4", "C4", "D3"]], [[0.0, 1.0, "G", "D4", "D3", "G2"], [1.0, 1.0, null, "D4", "G3", "G2"], [2.0, 1.0, null, "D4", "D3", "G2"], [3.0, 1.0, null, "D4", "G3", "G2"]], [[0.0, 1.0, "D", "F#4", "A3", "D3"], [1.0, 1.0, null, "G4", "B3", "D3"], [2.0, 1.0, null, "F#4", "A3", "D3"], [3.0, 1.0, null, "F#4", "A3", "D3"]], [[0.0, 1.0, "C", "G4", "G3", "C3"], [1.0, 1.0, null, "G4", "C4", "C3"], [2.0, 1.0, "D", "F#4", "A3", "D3"], [3.0, 1.0, null, "F#4", "A3", "D3"]], [[0.0, 1.0, "G", "G4", "D3", "G2"], [1.0, 1.0, null, "G4", "G3", "G2"], [2.0, 1.0, null, "G4", "D3", "G2"], [3.0, 1.0, null, "D4", "G3", "G2"]], [[0.0, 1.0, "Am7", "G4", "A3", "A2"], [1.0, 1.0, "Am/G", "E4", "G3", "G2"], [2.0, 1.0, "D/F#", "D4", "D3", "F#2"], [3.0, 1.0, null, "D4", "F#3", "F#2"]], [[0.0, 1.0, "G", "G4", "G3", "G2"], [1.0, 1.0, "D/F#", "F#4", "D3", "F#2"], [2.0, 1.0, "Em7", "E4", "B2", "E2"], [3.0, 1.0, null, "E4", "D3", "E2"]], [[0.0, 1.0, "Am7", "E4", "G3", "A2"], [1.0, 1.0, null, "E4", "A3", "A2"], [2.0, 1.0, "A/C#", "A4", "A3", "C#3"], [3.0, 1.0, null, "G4", "A3", "C#3"]], [[0.0, 1.0, "D", "F#4", "A3", "D3"], [1.0, 1.0, null, "G4", "B3", "D3"], [2.0, 1.0, null, "F#4", "A3", "D3"], [3.0, 1.0, "C/D", "E4", "C4", "D3"]], [[0.0, 1.0, "G", "D4", "D3", "G2"], [1.0, 1.0, null, "D4", "G3", "G2"], [2.0, 1.0, null, "D4", "D3", "G2"], [3.0, 1.0, null, "D4", "G3", "G2"]], [[0.0, 1.0, "D", "F#4", "A3", "D3"], [1.0, 1.0, null, "G4", "B3", "D3"], [2.0, 1.0, null, "F#4", "A3", "D3"], [3.0, 1.0, null, "F#4", "A3", "D3"]], [[0.0, 1.0, "C", "G4", "G3", "C3"], [1.0, 1.0, null, "G4", "C4", "C3"], [2.0, 1.0, "D", "F#4", "A3", "D3"], [3.0, 1.0, null, "F#4", "A3", "D3"]], [[0.0, 1.0, "G", "G4", "D3", "G2"], [1.0, 1.0, null, "G4", "G3", "G2"], [2.0, 1.0, null, "G4", "D3", "G2"], [3.0, 1.0, "G#dim", "F4", "D3", "G#2"]], [[0.0, 1.0, "Am7", "G4", "A3", "A2"], [1.0, 1.0, "Am/G", "E4", "G3", "G2"], [2.0, 1.0, "D/F#", "D4", "D3", "F#2"], [3.0, 1.0, null, "D4", "F#3", "F#2"]], [[0.0, 1.0, "G", "G4", "G3", "G2"], [1.0, 1.0, "D/F#", "F#4", "D3", "F#2"], [2.0, 1.0, "Em7", "E4", "B2", "E2"], [3.0, 1.0, null, "D4", "D3", "E2"]], [[0.0, 1.0, "Am7", "E4", "G3", "A2"], [1.0, 1.0, null, "E4", "A3", "A2"], [2.0, 1.0, "C/D", "E4", "C4", "D3"], [3.0, 1.0, null, "E4", "C4", "D3"]], [[0.0, 2.0, "G", "C4", "E3", "G2"], [2.0, 2.0, null, "B3", "D3", "G2"]]]};
+
+let activeScore = DEMO_SCORE;
+let semitoneOffset = -2; // default: 1 key down for DEMO (G -> F)
+let viewMode = 'satb';   // default: 4-part SATB!
+let speedScale = 1.0;
+let flatEvents = [];
+let satbTimeline = [];
+
+function getOrigKeyName() {
+  const k = (activeScore && activeScore.originalKey) || 'C';
+  return KEYS_12[k] ? k : 'C';
+}
+function getTargetKeyName() {
+  const origPc = KEYS_12[getOrigKeyName()].pc;
+  return PC_TO_KEY[((origPc + semitoneOffset) % 12 + 12) % 12];
+}
+function prettyChord(ch) { return ch ? ch.replace(/b/g, '♭').replace(/#/g, '♯') : ''; }
+
+function transposeChordGeneric(chordStr, semiShift, targetKeyName) {
+  if (!chordStr) return '';
+  if (semiShift === 0) return chordStr;
+  const names = KEYS_12[targetKeyName].preferFlat ? FLAT_NAMES : SHARP_NAMES;
+  return chordStr.split('/').map(part => {
+    const m = part.match(/^([A-G][#b]?)(.*)$/);
+    if (!m || NOTE_SEMI[m[1]] === undefined) return part;
+    return names[((NOTE_SEMI[m[1]] + semiShift) % 12 + 12) % 12] + m[2];
+  }).join('/');
+}
+
+function parsePitchToMidi(pStr) {
+  const m = pStr.match(/^([A-G])([#b]?)(\d)$/);
+  if (!m) return 60;
+  const acc = m[2] === '#' ? 1 : (m[2] === 'b' ? -1 : 0);
+  return (parseInt(m[3], 10) + 1) * 12 + LSEMI[m[1]] + acc;
+}
+
+function spellMidiInKey(midi, targetKeyName) {
+  const kd = KEYS_12[targetKeyName];
+  const pc = ((midi % 12) + 12) % 12;
+  // First try diatonic note in targetKeyName
+  for (let li = 0; li < 7; li++) {
+    const lt = LETTERS[li];
+    const acc = kd.scale[lt];
+    if (((LSEMI[lt] + acc) + 12) % 12 === pc) {
+      const oct = Math.round((midi - LSEMI[lt] - acc) / 12) - 1;
+      const absDia = oct * 7 + li;
+      return {
+        letter: lt, acc, oct, midi,
+        trebleStep: (5 * 7 + 3) - absDia,
+        bassStep:   (3 * 7 + 5) - absDia,
+        needAcc: null
+      };
+    }
+  }
+  // Chromatic note: spell according to key's flat/sharp preference
+  const name = (kd.preferFlat ? FLAT_NAMES : SHARP_NAMES)[pc];
+  const lt = name[0];
+  const acc = name.length > 1 ? (name[1] === '#' ? 1 : -1) : 0;
+  const oct = Math.round((midi - LSEMI[lt] - acc) / 12) - 1;
+  const absDia = oct * 7 + LETTERS.indexOf(lt);
+  const needAcc = (acc === kd.scale[lt]) ? null : (acc === 1 ? 'sharp' : (acc === -1 ? 'flat' : 'natural'));
+  return {
+    letter: lt, acc, oct, midi,
+    trebleStep: (5 * 7 + 3) - absDia,
+    bassStep:   (3 * 7 + 5) - absDia,
+    needAcc
+  };
+}
+
+function transposePitchGeneric(pStr, semiShift, targetKeyName) {
+  const midi = parsePitchToMidi(pStr) + semiShift;
+  return spellMidiInKey(midi, targetKeyName);
+}
+
+// --- SVG Score Renderer (supports arbitrary number of systems/bars!) ---
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== null) node.textContent = text;
+  return node;
+}
+function drawTrebleClef(g, x, top, sp) {
+  const grp = el('g', { transform: `translate(${x}, ${top}) scale(${sp / 10})` });
+  grp.appendChild(el('path', {
+    d: 'M 9 47 C 5 49, 1 46, 2 42 C 3 39, 7 39, 8 42 C 9 44, 7 46, 5 45 C 6 47, 11 47, 12 42 L 14 -6 C 14 -13, 18 -15, 20 -11 C 22 -6, 17 4, 10 11 C 2 18, -1 26, 2 33 C 5 40, 15 41, 20 35 C 24 30, 22 22, 16 20 C 10 18, 5 22, 6 28 C 7 32, 11 34, 13 32 C 10 31, 9 28, 10 25 C 12 22, 16 23, 18 27 C 19 31, 16 36, 11 36 C 6 36, 3 31, 4 25 C 6 18, 14 13, 19 6 C 23 0, 22 -12, 18 -15 C 14 -17, 11 -11, 11 -4 L 10 42',
+    fill: 'none', stroke: '#111827', 'stroke-width': '2.1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+  }));
+  grp.appendChild(el('circle', { cx: '5.5', cy: '43', r: '2.3', fill: '#111827' }));
+  g.appendChild(grp);
+}
+function drawBassClef(g, x, top, sp) {
+  const grp = el('g', { transform: `translate(${x}, ${top}) scale(${sp / 10})` });
+  grp.appendChild(el('circle', { cx: '6.5', cy: '10', r: '3.4', fill: '#111827' }));
+  grp.appendChild(el('path', { d: 'M 5 10 C 4 2, 15 -2, 19 6 C 23 14, 16 28, 3 35', fill: 'none', stroke: '#111827', 'stroke-width': '2.6', 'stroke-linecap': 'round' }));
+  grp.appendChild(el('circle', { cx: '24.5', cy: '5.5', r: '2.0', fill: '#111827' }));
+  grp.appendChild(el('circle', { cx: '24.5', cy: '14.5', r: '2.0', fill: '#111827' }));
+  g.appendChild(grp);
+}
+function drawBrace(g, x, yTop, yBot) {
+  const mid = (yTop + yBot) / 2, h = yBot - yTop;
+  g.appendChild(el('path', { d: `M ${x} ${yTop} C ${x-9} ${yTop+h*0.09}, ${x-3} ${mid-h*0.14}, ${x-10} ${mid} C ${x-3} ${mid+h*0.14}, ${x-9} ${yBot-h*0.09}, ${x} ${yBot}`, fill: 'none', stroke: '#0f172a', 'stroke-width': '2.1', 'stroke-linecap': 'round' }));
+}
+function drawAcc(g, kind, x, y, scale = 0.85) {
+  if (!kind) return;
+  const grp = el('g', { transform: `translate(${x}, ${y}) scale(${scale})` });
+  if (kind === 'flat') grp.appendChild(el('path', { d: 'M -2 -12 L -2 4 M -2 -3 C 3 -6, 6 -1, 3 2 C 1 4, -1 4, -2 4', fill: 'none', stroke: '#111827', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  else if (kind === 'sharp') grp.appendChild(el('path', { d: 'M -2 -8 L -2 8 M 2.4 -9 L 2.4 7 M -5 -2.2 L 5.2 -4.2 M -5 3.8 L 5.2 1.8', fill: 'none', stroke: '#111827', 'stroke-width': '1.45', 'stroke-linecap': 'round' }));
+  else if (kind === 'natural') grp.appendChild(el('path', { d: 'M -2.5 -9 L -2.5 4.5 L 2.5 2.5 M 2.5 -4.5 L 2.5 9 M -2.5 -2.5 L 2.5 -4.5', fill: 'none', stroke: '#111827', 'stroke-width': '1.45', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  g.appendChild(grp);
+}
+function drawQRest(g, x, top, sp) {
+  const y = top + sp * 2;
+  g.appendChild(el('path', { d: `M ${x-2} ${y-9.5} L ${x+2.6} ${y-4} L ${x-2.6} ${y+1} L ${x+2.6} ${y+6} C ${x-1.8} ${y+5.2}, ${x-3.5} ${y+8.5}, ${x} ${y+11}`, fill: 'none', stroke: '#111827', 'stroke-width': '1.9', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+}
+function drawERest(g, x, top, sp) {
+  const y = top + sp * 2;
+  g.appendChild(el('circle', { cx: x - 2.2, cy: y - 3.5, r: 2.0, fill: '#111827' }));
+  g.appendChild(el('path', { d: `M ${x-1} ${y-2.5} C ${x+1.8} ${y-1.8}, ${x+3.5} ${y-4.2}, ${x+4.2} ${y-5} L ${x} ${y+7.5}`, fill: 'none', stroke: '#111827', 'stroke-width': '1.65', 'stroke-linecap': 'round' }));
+}
+function drawWholeRest(g, x, top, sp) {
+  g.appendChild(el('rect', { x: x - 5.5, y: top + sp, width: 11, height: 4.5, fill: '#111827' }));
+}
+function drawLedger(g, nx, top, step, stepH) {
+  if (step >= 10) for (let ls = 10; ls <= step; ls += 2) g.appendChild(el('line', { x1: nx - 7.0, y1: top + ls * stepH, x2: nx + 7.0, y2: top + ls * stepH, stroke: '#334155', 'stroke-width': '1.0' }));
+  if (step <= -2) for (let ls = -2; ls >= step; ls -= 2) g.appendChild(el('line', { x1: nx - 7.0, y1: top + ls * stepH, x2: nx + 7.0, y2: top + ls * stepH, stroke: '#334155', 'stroke-width': '1.0' }));
+}
+function computeBeamGroups(rendered) {
+  const groups = [];
+  let i = 0, n = rendered.length;
+  while (i < n) {
+    const rn = rendered[i];
+    if (!rn.isRest && rn.dur < 1.0) {
+      const beatFloor = Math.floor(rn.barBeat + 1e-6);
+      const halfBar = rn.barBeat < 2.0 - 1e-6 ? 0 : 1;
+      let j = i, hasSub = false;
+      while (j < n && !rendered[j].isRest && rendered[j].dur < 1.0) {
+        if ((rendered[j].barBeat < 2.0 - 1e-6 ? 0 : 1) !== halfBar) break;
+        if (Math.abs(rendered[j].dur - 0.5) > 1e-6) { hasSub = true; break; }
+        j++;
+      }
+      if (!hasSub && (j - i) >= 2) { groups.push(rendered.slice(i, j)); i = j; }
+      else {
+        let k = i;
+        while (k < n && !rendered[k].isRest && rendered[k].dur < 1.0) {
+          if (Math.floor(rendered[k].barBeat + 1e-6) !== beatFloor) break;
+          k++;
+        }
+        groups.push(rendered.slice(i, k)); i = k;
+      }
+    } else i++;
+  }
+  return groups;
+}
+
+function renderScore() {
+  const svg = document.getElementById('sheet-svg');
+  svg.innerHTML = '';
+  flatEvents = [];
+  satbTimeline = [];
+
+  const isSatb = (viewMode === 'satb');
+  const tKey = getTargetKeyName();
+  const kd = KEYS_12[tKey];
+  const nSys = (activeScore.systems || []).length || 1;
+  const firstSysY = isSatb ? 142 : 154;
+  const sysSpacing = isSatb ? 218 : 150;
+  const W = 980;
+  const H = firstSysY + nSys * sysSpacing + 46;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const marginL = isSatb ? 44 : 36, marginR = 30;
+  const sp = isSatb ? 8.4 : 10.2, stepH = sp / 2;
+  const staffGap = 112, lyricYOffset = isSatb ? (4 * sp + 44) : (4 * sp + 39);
+
+  svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#ffffff' }));
+  const titleText = (activeScore.title || '4성부 악보').slice(0, 32);
+  svg.appendChild(el('text', { x: W / 2, y: 46, 'text-anchor': 'middle', 'font-size': titleText.length > 16 ? '24' : '30', 'font-weight': '800', fill: '#0f172a' }, titleText));
+  svg.appendChild(el('text', { x: W / 2, y: 70, 'text-anchor': 'middle', 'font-size': '14', 'font-weight': '700', fill: '#1d4ed8' },
+    `${isSatb ? '피아노 4성부(SATB) 악보' : '큰 글씨 노래 악보'} · ${kd.label} 키${activeScore.isAutoTranscribed ? ' (AI 음원 자동채보)' : ''}`
+  ));
+  svg.appendChild(el('rect', { x: marginL, y: 24, width: 126, height: 28, rx: 14, fill: '#eff6ff', stroke: '#1d4ed8', 'stroke-width': '1.4' }));
+  svg.appendChild(el('text', { x: marginL + 63, y: 43, 'text-anchor': 'middle', 'font-size': '13.5', 'font-weight': '800', fill: '#1d4ed8' }, `${kd.label} 키`));
+
+  let globalBeat = 0, globalEventIdx = 0, pendingTie = null;
+  const secLabels = activeScore.sectionLabels || {};
+
+  activeScore.systems.forEach((sysBars, sIdx) => {
+    const tTop = firstSysY + sIdx * sysSpacing, bTop = tTop + staffGap;
+    const sysG = el('g', { class: 'system' });
+    svg.appendChild(sysG);
+
+    const secLbl = secLabels[String(sIdx)];
+    if (secLbl) {
+      const cleanLbl = secLbl.replace(/\s*\([0-9:]+\)/, '');
+      const wPill = Math.max(92, cleanLbl.length * 9.5 + 22);
+      sysG.appendChild(el('rect', { x: marginL, y: tTop - 51, width: wPill, height: 20, rx: 10, fill: '#eff6ff', stroke: '#93c5fd', 'stroke-width': '1' }));
+      sysG.appendChild(el('text', { x: marginL + 10, y: tTop - 37, 'font-size': '11.5', 'font-weight': '800', fill: '#1e40af' }, cleanLbl));
+    }
+
+    const drawLines = (top) => { for (let i = 0; i < 5; i++) sysG.appendChild(el('line', { x1: marginL, y1: top + i * sp, x2: W - marginR, y2: top + i * sp, stroke: '#334155', 'stroke-width': isSatb ? '0.95' : '1.15' })); };
+    drawLines(tTop);
+    if (isSatb) {
+      drawLines(bTop);
+      sysG.appendChild(el('line', { x1: marginL, y1: tTop, x2: marginL, y2: bTop + 4 * sp, stroke: '#0f172a', 'stroke-width': '1.5' }));
+      drawBrace(sysG, marginL - 3, tTop, bTop + 4 * sp);
+      drawTrebleClef(sysG, marginL + 6, tTop, sp);
+      drawBassClef(sysG, marginL + 6, bTop, sp);
+    } else {
+      sysG.appendChild(el('line', { x1: marginL, y1: tTop, x2: marginL, y2: tTop + 4 * sp, stroke: '#0f172a', 'stroke-width': '1.5' }));
+      drawTrebleClef(sysG, marginL + 7, tTop, sp);
+    }
+
+    let curX = marginL + 34;
+    kd.tSteps.forEach((st, idx) => drawAcc(sysG, kd.sigType, curX + idx * 8.5, tTop + st * stepH, 0.85));
+    if (isSatb) kd.bSteps.forEach((st, idx) => drawAcc(sysG, kd.sigType, curX + idx * 8.5, bTop + st * stepH, 0.82));
+    curX += kd.tSteps.length * 8.5 + 7;
+
+    if (sIdx === 0) {
+      const tsX = curX + 6;
+      const drawTS = (top) => {
+        sysG.appendChild(el('text', { x: tsX, y: top + sp * 1.85, 'text-anchor': 'middle', 'font-size': isSatb ? '18.5' : '22', 'font-weight': '800', fill: '#0f172a', 'font-family': 'Georgia, serif' }, '4'));
+        sysG.appendChild(el('text', { x: tsX, y: top + sp * 3.85, 'text-anchor': 'middle', 'font-size': isSatb ? '18.5' : '22', 'font-weight': '800', fill: '#0f172a', 'font-family': 'Georgia, serif' }, '4'));
+      };
+      drawTS(tTop); if (isSatb) drawTS(bTop);
+      curX += 22;
+    } else curX += 4;
+
+    const remW = (W - marginR) - curX;
+    const barCounts = sysBars.map(b => Math.max(4.8, b.length + 1.2));
+    const sumCounts = barCounts.reduce((a, b) => a + b, 0);
+    let bx = curX;
+    const barBotY = isSatb ? (bTop + 4 * sp) : (tTop + 4 * sp);
+
+    sysBars.forEach((melNotes, bIdx) => {
+      const bw = (barCounts[bIdx] / sumCounts) * remW;
+      const gBarIdx = sIdx * 4 + bIdx;
+      const satbBlocks = (activeScore.satb || [])[gBarIdx];
+
+      const padL = 12, padR = 10, usableW = bw - padL - padR;
+      const weights = melNotes.map(n => Math.pow(n[1], 0.56));
+      const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+      const beatX = [];
+      let accW = 0, bb = 0;
+      melNotes.forEach((n, idxN) => {
+        const nx = bx + padL + (accW / totalW) * usableW;
+        const slotW = (weights[idxN] / totalW) * usableW;
+        beatX.push([bb, n[1], nx, slotW]);
+        accW += weights[idxN]; bb += n[1];
+      });
+      const beatToX = (tb) => {
+        for (const [b0, d0, x0, sw0] of beatX) {
+          if (b0 - 1e-5 <= tb && tb < b0 + d0 - 1e-5) return x0 + (d0 > 0 ? ((tb - b0) / d0) * sw0 : 0);
+        }
+        return bx + padL + usableW * (tb / 4);
+      };
+
+      const barStartGlobalBeat = globalBeat;
+      if (satbBlocks) {
+        satbBlocks.forEach(([sb, dur, chG, aG, tG, baG]) => {
+          if (!aG) return;
+          satbTimeline.push({
+            startBeat: barStartGlobalBeat + sb, dur,
+            aMidi: parsePitchToMidi(aG) + semitoneOffset,
+            tMidi: parsePitchToMidi(tG) + semitoneOffset,
+            bMidi: parsePitchToMidi(baG) + semitoneOffset
+          });
+        });
+      }
+
+      const renderedSop = [];
+      let barBeat = 0;
+      melNotes.forEach((n, nIdx) => {
+        const [pitchOrig, dur, lyric, chordOrig, tieNext, midChordOrig] = n;
+        const nx = beatX[nIdx][2], slotW = beatX[nIdx][3];
+        const evIdx = globalEventIdx++;
+        const chT = chordOrig ? transposeChordGeneric(chordOrig, semitoneOffset, tKey) : null;
+        const mchT = midChordOrig ? transposeChordGeneric(midChordOrig, semitoneOffset, tKey) : null;
+        const spInfo = (pitchOrig !== 'R') ? transposePitchGeneric(pitchOrig, semitoneOffset, tKey) : null;
+
+        flatEvents.push({
+          idx: evIdx, startBeat: globalBeat, dur,
+          midi: spInfo ? spInfo.midi : null,
+          tieFromPrev: Boolean(pendingTie && pitchOrig !== 'R'),
+          elId: `note-ev-${evIdx}`
+        });
+        globalBeat += dur;
+
+        if (chT) sysG.appendChild(el('text', { x: nx - 4, y: tTop - 21, 'font-size': isSatb ? '13' : '15', 'font-weight': '800', fill: '#1e40af' }, prettyChord(chT)));
+        if (mchT) sysG.appendChild(el('text', { x: nx + slotW * 0.52, y: tTop - 21, 'font-size': isSatb ? '13' : '15', 'font-weight': '800', fill: '#1e40af' }, prettyChord(mchT)));
+
+        const ng = el('g', { class: 'note-group voice-soprano', id: `note-ev-${evIdx}` });
+        ng.addEventListener('click', () => playFromEvent(evIdx));
+        sysG.appendChild(ng);
+
+        if (pitchOrig === 'R') {
+          if (dur >= 3.5) drawWholeRest(ng, nx + slotW * 0.3, tTop, sp);
+          else if (dur >= 1.0) drawQRest(ng, nx, tTop, sp);
+          else drawERest(ng, nx, tTop, sp);
+          renderedSop.push({ isRest: true, x: nx, dur, barBeat });
+        } else {
+          const step = spInfo.trebleStep, ny = tTop + step * stepH;
+          drawLedger(ng, nx, tTop, step, stepH);
+          if (spInfo.needAcc) drawAcc(ng, spInfo.needAcc, nx - 8.8, ny, 0.76);
+          const isH = dur >= 2.0, isW = dur >= 4.0, isD = (dur === 3.0 || dur === 1.5 || dur === 0.75);
+          if (isW) ng.appendChild(el('ellipse', { cx: nx, cy: ny, rx: 5.6, ry: 3.8, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': '1.8' }));
+          else ng.appendChild(el('ellipse', { cx: nx, cy: ny, rx: isSatb ? 4.3 : 4.8, ry: isSatb ? 3.0 : 3.3, transform: `rotate(-20 ${nx} ${ny})`, fill: isH ? '#ffffff' : '#0f172a', stroke: '#0f172a', 'stroke-width': isH ? '1.55' : '0.8' }));
+          if (isD) ng.appendChild(el('circle', { cx: nx + 7.8, cy: step % 2 === 0 ? ny - 2.2 : ny, r: 1.45, fill: '#0f172a' }));
+
+          const stemDown = isSatb ? false : (step <= 4);
+          const stemX = stemDown ? (nx - 4.0) : (nx + 4.0);
+          const stemEndY = stemDown ? (ny + 23) : (ny - 22);
+          if (!isW) ng.appendChild(el('line', { x1: stemX, y1: ny, x2: stemX, y2: stemEndY, stroke: '#0f172a', 'stroke-width': '1.15' }));
+
+          if (pendingTie && pendingTie.sysIdx === sIdx) {
+            const dir = isSatb ? -1 : (stemDown ? -1 : 1);
+            const ty = ny + dir * 6.0, midX = (pendingTie.x + nx) / 2;
+            sysG.appendChild(el('path', { d: `M ${pendingTie.x + 2.5} ${ty} Q ${midX} ${ty + dir * 6.5} ${nx - 2.5} ${ty}`, fill: 'none', stroke: '#0f172a', 'stroke-width': '1.2' }));
+          }
+          pendingTie = tieNext ? { x: nx, y: ny, sysIdx: sIdx } : null;
+
+          if (lyric) {
+            const isDash = lyric === '-';
+            ng.appendChild(el('text', { class: 'lyric-txt', x: nx, y: tTop + lyricYOffset, 'text-anchor': 'middle', 'font-size': isDash ? '12' : (isSatb ? '13.5' : '16.5'), 'font-weight': isDash ? '500' : '700', fill: isDash ? '#94a3b8' : '#0f172a' }, lyric));
+          }
+          renderedSop.push({ isRest: false, ng, x: nx, y: ny, dur, barBeat, stemDown, stemX, stemEndY });
+        }
+        barBeat += dur;
+      });
+
+      for (const grp of computeBeamGroups(renderedSop)) {
+        if (grp.length === 1) {
+          const a = grp[0], d = a.stemDown ? -1 : 1;
+          a.ng.appendChild(el('path', { d: `M ${a.stemX} ${a.stemEndY} C ${a.stemX + 7} ${a.stemEndY + d*4.5}, ${a.stemX + 6.5} ${a.stemEndY + d*10.5}, ${a.stemX + 2} ${a.stemEndY + d*14}`, fill: 'none', stroke: '#0f172a', 'stroke-width': '1.45', 'stroke-linecap': 'round' }));
+          if (a.dur <= 0.25) a.ng.appendChild(el('path', { d: `M ${a.stemX} ${a.stemEndY + d*5.5} C ${a.stemX + 7} ${a.stemEndY + d*10}, ${a.stemX + 6.5} ${a.stemEndY + d*15.5}, ${a.stemX + 2} ${a.stemEndY + d*19}`, fill: 'none', stroke: '#0f172a', 'stroke-width': '1.45', 'stroke-linecap': 'round' }));
+        } else {
+          const useDown = isSatb ? false : (grp.filter(g => g.stemDown).length > grp.length / 2);
+          const beamY = useDown ? (Math.max(...grp.map(g => g.y)) + 22) : (Math.min(...grp.map(g => g.y)) - 21);
+          grp.forEach(g => {
+            const sx = useDown ? (g.x - 4.0) : (g.x + 4.0);
+            g.adjStemX = sx;
+            const lines = g.ng.querySelectorAll('line');
+            const stemLine = lines[lines.length - 1];
+            if (stemLine) { stemLine.setAttribute('x1', sx); stemLine.setAttribute('x2', sx); stemLine.setAttribute('y2', beamY); }
+          });
+          sysG.appendChild(el('line', { x1: grp[0].adjStemX - 0.5, y1: beamY, x2: grp[grp.length - 1].adjStemX + 0.5, y2: beamY, stroke: '#0f172a', 'stroke-width': '3.1' }));
+          const secOff = useDown ? -4.5 : 4.5;
+          let k = 0;
+          while (k < grp.length) {
+            if (grp[k].dur <= 0.25) {
+              if (k + 1 < grp.length && grp[k+1].dur <= 0.25) {
+                let endK = k + 1;
+                while (endK + 1 < grp.length && grp[endK+1].dur <= 0.25) endK++;
+                sysG.appendChild(el('line', { x1: grp[k].adjStemX, y1: beamY + secOff, x2: grp[endK].adjStemX, y2: beamY + secOff, stroke: '#0f172a', 'stroke-width': '2.6' }));
+                k = endK + 1;
+              } else {
+                const stub = k > 0 ? Math.min(8.5, Math.abs(grp[k].adjStemX - grp[k-1].adjStemX) * 0.45) : 8.5;
+                sysG.appendChild(el('line', { x1: k > 0 ? grp[k].adjStemX - stub : grp[k].adjStemX, y1: beamY + secOff, x2: k > 0 ? grp[k].adjStemX : grp[k].adjStemX + stub, y2: beamY + secOff, stroke: '#0f172a', 'stroke-width': '2.6' }));
+                k++;
+              }
+            } else k++;
+          }
+        }
+      }
+
+      if (isSatb && satbBlocks) {
+        const barAccT = {}, barAccB = {};
+        satbBlocks.forEach(([sb, dur, chG, aG, tG, baG]) => {
+          const hx = beatToX(sb);
+          if (!aG) {
+            const rg = el('g', { opacity: '0.75' });
+            if (dur >= 1.0) drawQRest(rg, hx, bTop, sp); else drawERest(rg, hx, bTop, sp);
+            sysG.appendChild(rg);
+            return;
+          }
+          const isH = dur >= 2.0, isW = dur >= 4.0, isD = (dur === 3.0 || dur === 1.5 || dur === 0.75);
+          const drawVoice = (pOrig, top, isBass, stemDown, color, cls, accCache) => {
+            const info = transposePitchGeneric(pOrig, semitoneOffset, tKey);
+            const st = isBass ? info.bassStep : info.trebleStep;
+            const ny = top + st * stepH;
+            const vg = el('g', { class: cls });
+            drawLedger(vg, hx, top, st, stepH);
+            const pk = info.letter + info.oct;
+            const prevAcc = (pk in accCache) ? accCache[pk] : kd.scale[info.letter];
+            if (info.acc !== prevAcc) {
+              drawAcc(vg, info.acc === 1 ? 'sharp' : (info.acc === -1 ? 'flat' : 'natural'), hx - 8.6, ny, 0.74);
+              accCache[pk] = info.acc;
+            }
+            if (isW) vg.appendChild(el('ellipse', { cx: hx, cy: ny, rx: 5.2, ry: 3.5, fill: '#ffffff', stroke: color, 'stroke-width': '1.65' }));
+            else vg.appendChild(el('ellipse', { cx: hx, cy: ny, rx: 4.1, ry: 2.9, transform: `rotate(-20 ${hx} ${ny})`, fill: isH ? '#ffffff' : color, stroke: color, 'stroke-width': isH ? '1.4' : '0.7' }));
+            if (isD) vg.appendChild(el('circle', { cx: hx + 7.2, cy: st % 2 === 0 ? ny - 2.0 : ny, r: 1.35, fill: color }));
+            if (!isW) {
+              const sx = stemDown ? (hx - 3.8) : (hx + 3.8);
+              const sLen = (!isBass && stemDown && st >= 10) ? 13 : ((isBass && !stemDown && st <= -2) ? 13 : 18);
+              const syEnd = stemDown ? (ny + sLen) : (ny - sLen);
+              vg.appendChild(el('line', { x1: sx, y1: ny, x2: sx, y2: syEnd, stroke: color, 'stroke-width': '1.0' }));
+              if (dur === 0.5) {
+                const d = stemDown ? -1 : 1;
+                vg.appendChild(el('path', { d: `M ${sx} ${syEnd} C ${sx+6} ${syEnd+d*4}, ${sx+5.5} ${syEnd+d*9}, ${sx+1.8} ${syEnd+d*12}`, fill: 'none', stroke: color, 'stroke-width': '1.3', 'stroke-linecap': 'round' }));
+              }
+            }
+            sysG.appendChild(vg);
+          };
+          drawVoice(aG,  tTop, false, true,  '#334155', 'voice-alto', barAccT);
+          drawVoice(tG,  bTop, true,  false, '#334155', 'voice-tenor', barAccB);
+          drawVoice(baG, bTop, true,  true,  '#0f172a', 'voice-bass', barAccB);
+        });
+      }
+
+      bx += bw;
+      const isFinal = (sIdx === activeScore.systems.length - 1 && bIdx === sysBars.length - 1);
+      if (isFinal) {
+        sysG.appendChild(el('line', { x1: bx - 5, y1: tTop, x2: bx - 5, y2: barBotY, stroke: '#0f172a', 'stroke-width': '1.2' }));
+        sysG.appendChild(el('line', { x1: bx, y1: tTop, x2: bx, y2: barBotY, stroke: '#0f172a', 'stroke-width': '3.8' }));
+      } else {
+        sysG.appendChild(el('line', { x1: bx, y1: tTop, x2: bx, y2: barBotY, stroke: '#0f172a', 'stroke-width': '1.15' }));
+      }
+    });
+  });
+  updateKeyLabels();
+}
+
+function keyDiffKorean(semi, origKey) {
+  const oLbl = KEYS_12[origKey].label;
+  if (semi === 0) return `원곡 높이 (${oLbl})`;
+  if (semi === -2) return `편한 높이 · 1키 낮음`;
+  if (semi < 0) return `원곡보다 ${Math.abs(semi)}칸 낮음`;
+  return `원곡보다 ${semi}칸 높음`;
+}
+
+function updateKeyLabels() {
+  const origK = getOrigKeyName();
+  const tKey = getTargetKeyName();
+  const lbl = KEYS_12[tKey].label;
+  document.getElementById('topKeyBadge').textContent = `${lbl} 키`;
+  document.getElementById('keyBigLabel').textContent = `${lbl} 키`;
+  document.getElementById('keySmallDesc').textContent = keyDiffKorean(semitoneOffset, origK);
+  document.getElementById('btnKeyOrig').classList.toggle('active', semitoneOffset === 0);
+  document.getElementById('btnKeyEasy').classList.toggle('active', semitoneOffset === -2);
+  document.getElementById('btnKeyDown').disabled = (semitoneOffset <= -6);
+  document.getElementById('btnKeyUp').disabled = (semitoneOffset >= 6);
+}
+
+// --- Built-in Piano Synth Player for the 4-Part Score ---
+let isPlaying = false, activeEl = null, rafId = null;
+let cachedWavKey = null, cachedWavUrl = null, cachedTotalSec = 0;
+let currentPlayMeta = { totalSec: 0, spb: 60 / 66 };
+const LUT_SIZE = 4096;
+const SIN_LUT = new Float32Array(LUT_SIZE);
+for (let i = 0; i < LUT_SIZE; i++) SIN_LUT[i] = Math.sin((i / LUT_SIZE) * Math.PI * 2);
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+function encodeMonoWav(samples, sampleRate) {
+  const n = samples.length, buf = new ArrayBuffer(44 + n * 2), view = new DataView(buf);
+  const wStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  wStr(0, 'RIFF'); view.setUint32(4, 36 + n * 2, true); wStr(8, 'WAVE'); wStr(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true); wStr(36, 'data'); view.setUint32(40, n * 2, true);
+  let peak = 0.001;
+  for (let i = 0; i < n; i++) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
+  const norm = peak > 0.92 ? (0.92 / peak) : 1.0;
+  let off = 44;
+  for (let i = 0; i < n; i++) {
+    let s = Math.max(-1, Math.min(1, samples[i] * norm));
+    view.setInt16(off, s < 0 ? s * 32768 : s * 32767, true); off += 2;
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+function addPianoNote(buf, sr, midi, startSec, durSec, amp) {
+  const startIdx = Math.max(0, Math.floor(startSec * sr));
+  const releaseSec = Math.min(0.42, Math.max(0.16, durSec * 0.35));
+  const endIdx = Math.min(buf.length, startIdx + Math.floor((durSec + releaseSec) * sr));
+  if (endIdx <= startIdx) return;
+  const freq = midiToFreq(midi);
+  const inc1 = (freq / sr) * LUT_SIZE, inc2 = inc1 * 2, inc3 = inc1 * 3, inc4 = inc1 * 4, mask = LUT_SIZE - 1;
+  const w2 = freq < 350 ? 0.35 : 0.24, w3 = freq < 350 ? 0.15 : 0.09, w4 = freq < 260 ? 0.07 : 0.03;
+  const atk = Math.max(1, Math.floor(0.010 * sr)), hold = Math.floor(durSec * sr);
+  const dec = (freq > 500 ? 2.4 : 1.55) / sr, rel = 7.5 / sr;
+  let p1 = 0, p2 = 0, p3 = 0, p4 = 0, env = 0;
+  for (let i = startIdx, k = 0; i < endIdx; i++, k++) {
+    if (k < atk) env = k / atk;
+    else if (k < hold) env = Math.exp(-(k - atk) * dec);
+    else env = Math.exp(-(hold - atk) * dec) * Math.exp(-(k - hold) * rel);
+    buf[i] += (SIN_LUT[p1 & mask] + w2 * SIN_LUT[p2 & mask] + w3 * SIN_LUT[p3 & mask] + w4 * SIN_LUT[p4 & mask]) * env * amp;
+    p1 += inc1; p2 += inc2; p3 += inc3; p4 += inc4;
+  }
+}
+
+function buildScoreWav() {
+  const bpm = Math.round((activeScore.defaultBpm || 68) * speedScale);
+  const cacheKey = `${activeScore.title}|${semitoneOffset}|${bpm}`;
+  if (cachedWavKey === cacheKey && cachedWavUrl) return { url: cachedWavUrl, totalSec: cachedTotalSec, bpm };
+  const sr = 22050, spb = 60 / bpm;
+  const lastEv = flatEvents[flatEvents.length - 1];
+  const totalBeats = lastEv ? (lastEv.startBeat + lastEv.dur) : 16;
+  const totalSec = totalBeats * spb + 1.0;
+  const buf = new Float32Array(Math.ceil(totalSec * sr));
+  for (let i = 0; i < flatEvents.length; i++) {
+    const ev = flatEvents[i];
+    if (ev.midi !== null && !ev.tieFromPrev) {
+      let fullBeats = ev.dur, k = i + 1;
+      while (k < flatEvents.length && flatEvents[k].tieFromPrev) { fullBeats += flatEvents[k].dur; k++; }
+      addPianoNote(buf, sr, ev.midi, ev.startBeat * spb, fullBeats * spb * 0.96, 0.34);
+    }
+  }
+  satbTimeline.forEach(bl => {
+    const t = bl.startBeat * spb, d = bl.dur * spb * 0.95;
+    addPianoNote(buf, sr, bl.bMidi, t, d, 0.24);
+    addPianoNote(buf, sr, bl.tMidi, t + 0.007, d, 0.18);
+    addPianoNote(buf, sr, bl.aMidi, t + 0.014, d, 0.20);
+  });
+  if (cachedWavUrl) { try { URL.revokeObjectURL(cachedWavUrl); } catch (e) {} }
+  cachedWavUrl = URL.createObjectURL(encodeMonoWav(buf, sr));
+  cachedWavKey = cacheKey; cachedTotalSec = totalSec;
+  return { url: cachedWavUrl, totalSec, bpm };
+}
+
+function syncVisualHighlight() {
+  if (!isPlaying) return;
+  const audio = document.getElementById('synthAudioPlayer');
+  if (!audio || audio.paused || audio.ended) return;
+  const curBeat = audio.currentTime / currentPlayMeta.spb;
+  let found = null;
+  for (let i = 0; i < flatEvents.length; i++) {
+    const ev = flatEvents[i];
+    if (curBeat >= ev.startBeat - 0.02 && curBeat < ev.startBeat + ev.dur) { found = ev; break; }
+  }
+  if (found) {
+    const node = document.getElementById(found.elId);
+    if (node && node !== activeEl) {
+      if (activeEl) activeEl.classList.remove('active-note');
+      node.classList.add('active-note'); activeEl = node;
+    }
+  }
+  rafId = requestAnimationFrame(syncVisualHighlight);
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  const audio = document.getElementById('synthAudioPlayer');
+  if (audio) { try { audio.pause(); } catch (e) {} }
+  if (activeEl) { activeEl.classList.remove('active-note'); activeEl = null; }
+  const btn = document.getElementById('btnPlayScore');
+  btn.textContent = '▶ 이 악보 피아노로 듣기';
+  btn.classList.remove('btn-stop'); btn.classList.add('btn-blue');
+}
+
+function playFromEvent(startIdx = 0) {
+  if (!flatEvents.length) return;
+  if (navigator.audioSession) { try { navigator.audioSession.type = 'playback'; } catch (e) {} }
+  const prevUrl = cachedWavUrl;
+  const { url, totalSec, bpm } = buildScoreWav();
+  const spb = 60 / bpm;
+  const startSec = flatEvents[startIdx].startBeat * spb;
+  const audio = document.getElementById('synthAudioPlayer');
+  document.getElementById('synthAudioWrap').classList.remove('hidden');
+  currentPlayMeta = { totalSec, spb };
+  if (audio.src !== url || prevUrl !== url) { audio.src = url; audio.load(); }
+  const seek = () => { try { audio.currentTime = startSec; } catch (e) {} };
+  if (startSec > 0.01) { if (audio.readyState >= 1) seek(); else audio.addEventListener('loadedmetadata', seek, { once: true }); }
+  else { try { audio.currentTime = 0; } catch (e) {} }
+  isPlaying = true;
+  const btn = document.getElementById('btnPlayScore');
+  btn.textContent = '■ 피아노 멈추기'; btn.classList.remove('btn-blue'); btn.classList.add('btn-stop');
+  const p = audio.play();
+  if (p && p.catch) p.catch(() => showToast('아래 재생 막대의 ▶ 버튼을 눌러 주세요'));
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(syncVisualHighlight);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// --- PNG Save & Mobile Modal ---
+let lastExportBlob = null, lastExportFilename = '4성부_악보.png', lastExportBlobUrl = null;
+function isMobileOrInApp() { return /Android|iPhone|iPad|iPod|KAKAOTALK|NAVER|FBAN|FBAV|Instagram|Line/i.test(navigator.userAgent || ''); }
+function isInAppBrowser() { return /KAKAOTALK|NAVER|FBAN|FBAV|Instagram|Line|wv\)/i.test(navigator.userAgent || ''); }
+
+function openSaveModal(dataUrl, blob, filename) {
+  lastExportBlob = blob; lastExportFilename = filename;
+  if (lastExportBlobUrl) { try { URL.revokeObjectURL(lastExportBlobUrl); } catch (e) {} }
+  lastExportBlobUrl = blob ? URL.createObjectURL(blob) : dataUrl;
+  document.getElementById('saveModalImg').src = dataUrl;
+  const dlBtn = document.getElementById('btnModalDownload');
+  dlBtn.href = lastExportBlobUrl; dlBtn.download = filename;
+  const shareBtn = document.getElementById('btnModalShare');
+  const canShare = !!(blob && navigator.canShare && typeof File !== 'undefined' &&
+    (() => { try { return navigator.canShare({ files: [new File([blob], filename, { type: 'image/png' })] }); } catch (e) { return false; } })());
+  shareBtn.style.display = canShare ? 'inline-flex' : 'none';
+  document.getElementById('saveModalTip').innerHTML = isInAppBrowser()
+    ? '아래 <strong>악보 사진을 꾹 눌러 [이미지 저장]</strong>을 선택해 주세요.'
+    : '아래 <strong>악보 사진을 꾹 눌러 저장</strong>하거나 <strong>[파일 받기]</strong>를 눌러 주세요.';
+  document.getElementById('saveModalBg').classList.remove('hidden');
+}
+
+function exportScorePng() {
+  const svg = document.getElementById('sheet-svg');
+  if (activeEl) activeEl.classList.remove('active-note');
+  const vb = svg.getAttribute('viewBox').split(' ').map(Number);
+  const w0 = vb[2] || 980, h0 = vb[3] || 1800;
+  const clone = svg.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('width', String(w0));
+  clone.setAttribute('height', String(h0));
+  const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  const scale = Math.min(2.0, 3840 / Math.max(w0, h0));
+  const cw = Math.round(w0 * scale), ch = Math.round(h0 * scale);
+  const fname = `${(activeScore.title || '악보').slice(0,24)}_${KEYS_12[getTargetKeyName()].label}키_4성부.png`;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = cw; canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      const dataUrl = canvas.toDataURL('image/png');
+      const finish = (blob) => {
+        const useModal = isMobileOrInApp();
+        if (!isInAppBrowser()) {
+          try {
+            const a = document.createElement('a');
+            a.href = blob ? URL.createObjectURL(blob) : dataUrl;
+            a.download = fname;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            if (!useModal) showToast('악보 사진 저장 완료!');
+          } catch (e) {}
+        }
+        if (useModal) openSaveModal(dataUrl, blob, fname);
+      };
+      if (canvas.toBlob) canvas.toBlob(blob => finish(blob || null), 'image/png');
+      else finish(null);
+    } catch (e) { showToast('저장이 안 되면 [인쇄·PDF]를 눌러 주세요'); }
+  };
+  img.onerror = () => showToast('저장이 안 되면 [인쇄·PDF]를 눌러 주세요');
+  img.src = svgDataUrl;
+}
+
+// --- Backend API (YouTube MR + Auto 4-Part SATB + Key Transpose) ---
+let apiBase = (localStorage.getItem('mr_api_base') || '').trim().replace(/\/+$/, '');
+let serverReady = false, activeJobId = null, lastCompletedJobId = null, lastCompletedSemi = null, pollTimer = null;
+
+function apiUrl(p) { return apiBase ? `${apiBase}${p}` : p; }
+function extractYouTubeId(u) {
+  const m = (u || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function showStatus(html, cls = '') {
+  const b = document.getElementById('statusMsgBox');
+  b.className = `info-box ${cls}`; b.innerHTML = html; b.classList.remove('hidden');
+}
+function hideStatus() { document.getElementById('statusMsgBox').classList.add('hidden'); }
+function setBusy(busy) {
+  const btn = document.getElementById('btnStartAll');
+  btn.disabled = busy;
+  btn.textContent = busy ? '⏳ 반주 + 4성부 악보 만드는 중...' : '🎵 반주(MR) + 4성부 악보 만들기';
+}
+
+async function checkServer() {
+  const txt = document.getElementById('adminHealthTxt');
+  if (location.protocol === 'file:') {
+    serverReady = false;
+    txt.textContent = '미리보기 모드 (서버 배포 후 유튜브 MR 자동 동작)';
+    txt.style.color = '#1d4ed8';
+    return;
+  }
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 15000);
+    const r = await fetch(apiUrl('/api/health'), { signal: ctrl.signal, cache: 'no-store' });
+    clearTimeout(tid);
+    const d = await r.json();
+    serverReady = !!d.ok;
+    txt.textContent = serverReady ? '서버 연결됨 (MR + 4성부 자동채보 정상)' : '서버 응답 없음';
+    txt.style.color = serverReady ? '#047857' : '#b91c1c';
+  } catch (e) {
+    serverReady = false;
+    txt.textContent = '서버 미연결 (관리자 1회 서버 실행 필요)';
+    txt.style.color = '#b91c1c';
+  }
+}
+
+function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+function onJobDone(data) {
+  stopPoll(); activeJobId = null;
+  lastCompletedJobId = data.job_id;
+  lastCompletedSemi = data.semitones;
+  setBusy(false);
+  document.getElementById('progWrap').classList.add('hidden');
+  hideStatus();
+
+  // Load auto-transcribed 4-part SATB score from server!
+  if (data.score && data.score.systems && data.score.systems.length) {
+    activeScore = data.score;
+    semitoneOffset = typeof data.semitones === 'number' ? data.semitones : 0;
+    renderScore();
+  }
+
+  const absUrl = data.audio_url.startsWith('http') ? data.audio_url : apiUrl(data.audio_url);
+  const dlUrl = `${absUrl}${absUrl.includes('?') ? '&' : '?'}download=1`;
+  const kLbl = KEYS_12[getTargetKeyName()].label;
+  document.getElementById('mrResultTitle').textContent = `✅ ${data.title || '반주'} (${kLbl} 키) 완성!`;
+  const aEl = document.getElementById('mrResultAudio');
+  aEl.src = absUrl; aEl.load();
+  const dl = document.getElementById('btnDownloadMr');
+  dl.href = dlUrl; dl.download = data.filename || `반주_${kLbl}키_MR.mp3`;
+  document.getElementById('mrResultBox').classList.remove('hidden');
+  if (data.is_mono) showStatus('안내: 모노 녹음 영상이라 목소리가 일부 남을 수 있습니다.', ''); showToast('반주(MR)와 4성부 악보가 완성됐습니다!');
+  document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function pollJob(jobId) {
+  stopPoll(); activeJobId = jobId;
+  const tick = async () => {
+    try {
+      const r = await fetch(apiUrl(`/api/jobs/${jobId}`), { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      document.getElementById('progWrap').classList.remove('hidden');
+      document.getElementById('progFill').style.width = `${Math.max(6, Math.min(100, d.progress || 10))}%`;
+      document.getElementById('progStepTxt').textContent = d.step || '처리 중입니다...';
+      if (d.status === 'done') onJobDone(d);
+      else if (d.status === 'error') {
+        stopPoll(); activeJobId = null; setBusy(false);
+        document.getElementById('progWrap').classList.add('hidden');
+        showStatus(d.error || '반주를 만들지 못했습니다. 잠시 후 다시 눌러 주세요.', 'err');
+      }
+    } catch (e) {}
+  };
+  tick();
+  pollTimer = setInterval(tick, 1800);
+}
+
+async function startOneClickAll() {
+  stopPlayback();
+  const vid = extractYouTubeId(document.getElementById('ytUrlInput').value.trim());
+  if (!vid) {
+    showStatus('유튜브 주소가 올바르지 않습니다. 유튜브에서 [공유 → 링크 복사] 후 붙여넣어 주세요.', 'err');
+    return;
+  }
+  if (!serverReady) {
+    setBusy(true); hideStatus();
+    document.getElementById('progWrap').classList.remove('hidden');
+    document.getElementById('progFill').style.width = '6%';
+    document.getElementById('progStepTxt').textContent = '앱을 깨우는 중입니다... (처음 열 때 약 30초 걸립니다)';
+    for (let w = 0; w < 6 && !serverReady; w++) {
+      await checkServer();
+      if (!serverReady) await new Promise(res => setTimeout(res, 6000));
+    }
+    if (!serverReady) {
+      setBusy(false);
+      document.getElementById('progWrap').classList.add('hidden');
+      showStatus('연결이 지연되고 있습니다. 10초 뒤 빨간 버튼을 한 번 더 눌러 주세요.', 'err');
+      return;
+    }
+  }
+  setBusy(true); hideStatus();
+  document.getElementById('mrResultBox').classList.add('hidden');
+  document.getElementById('progWrap').classList.remove('hidden');
+  document.getElementById('progFill').style.width = '10%';
+  document.getElementById('progStepTxt').textContent = '1/3 유튜브 노래 가져오는 중... (화면을 끄지 마세요)';
+  try {
+    const r = await fetch(apiUrl('/api/jobs'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: `https://www.youtube.com/watch?v=${vid}`, semitones: 0 })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || '요청 실패');
+    pollJob(d.job_id);
+  } catch (e) {
+    setBusy(false);
+    document.getElementById('progWrap').classList.add('hidden');
+    showStatus('잠시 후 다시 시도해 주세요.', 'err');
+  }
+}
+
+async function retransposeRealMr() {
+  if (!lastCompletedJobId || !serverReady || activeJobId) return;
+  if (lastCompletedSemi === semitoneOffset) return;
+  const kLbl = KEYS_12[getTargetKeyName()].label;
+  setBusy(true);
+  document.getElementById('progWrap').classList.remove('hidden');
+  document.getElementById('progFill').style.width = '60%';
+  document.getElementById('progStepTxt').textContent = `반주(MR)를 ${kLbl} 키로 바꾸는 중입니다...`;
+  try {
+    const r = await fetch(apiUrl(`/api/jobs/${lastCompletedJobId}/transpose`), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ semitones: semitoneOffset, key_label: kLbl })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || '키 변환 실패');
+    if (d.status === 'done') onJobDone(d);
+    else pollJob(d.job_id);
+  } catch (e) {
+    setBusy(false);
+    document.getElementById('progWrap').classList.add('hidden');
+    showToast('MR 키 변환에 실패했습니다. 다시 시도해 주세요');
+  }
+}
+
+function changeSemitone(newSemi) {
+  const clamped = Math.max(-6, Math.min(6, newSemi));
+  if (clamped === semitoneOffset) return;
+  stopPlayback();
+  semitoneOffset = clamped;
+  renderScore();
+  if (lastCompletedJobId && serverReady && !activeJobId) retransposeRealMr();
+  else showToast(`${KEYS_12[getTargetKeyName()].label} 키로 바꿨습니다`);
+}
+
+// --- Event Bindings ---
+document.getElementById('btnStartAll').addEventListener('click', startOneClickAll);
+document.getElementById('btnPasteUrl').addEventListener('click', async () => {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (txt) { document.getElementById('ytUrlInput').value = txt.trim(); showToast('유튜브 주소를 붙여넣었습니다'); }
+    else showToast('복사된 주소가 없습니다');
+  } catch (e) {
+    const inp = document.getElementById('ytUrlInput');
+    inp.focus(); inp.select();
+    showToast('입력칸을 길게 눌러 [붙여넣기]를 선택해 주세요');
+  }
+});
+document.getElementById('btnClearUrl').addEventListener('click', () => {
+  const inp = document.getElementById('ytUrlInput');
+  inp.value = ''; inp.focus();
+});
+
+document.getElementById('btnKeyDown').addEventListener('click', () => changeSemitone(semitoneOffset - 1));
+document.getElementById('btnKeyUp').addEventListener('click', () => changeSemitone(semitoneOffset + 1));
+document.getElementById('btnKeyOrig').addEventListener('click', () => changeSemitone(0));
+document.getElementById('btnKeyEasy').addEventListener('click', () => changeSemitone(-2));
+
+document.getElementById('btnViewSatb').addEventListener('click', () => {
+  stopPlayback(); viewMode = 'satb';
+  document.getElementById('btnViewSatb').classList.add('active');
+  document.getElementById('btnViewLead').classList.remove('active');
+  renderScore();
+});
+document.getElementById('btnViewLead').addEventListener('click', () => {
+  stopPlayback(); viewMode = 'lead';
+  document.getElementById('btnViewLead').classList.add('active');
+  document.getElementById('btnViewSatb').classList.remove('active');
+  renderScore();
+});
+
+document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => {
+  stopPlayback();
+  speedScale = parseFloat(btn.dataset.scale) || 1.0;
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(`속도: ${btn.textContent.trim()}`);
+}));
+
+document.getElementById('btnPlayScore').addEventListener('click', () => {
+  if (isPlaying) stopPlayback(); else playFromEvent(0);
+});
+document.getElementById('btnDlScoreWav').addEventListener('click', () => {
+  const { url } = buildScoreWav();
+  const a = document.createElement('a'); a.href = url;
+  a.download = `${(activeScore.title || '악보').slice(0,24)}_${KEYS_12[getTargetKeyName()].label}키_피아노.wav`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  showToast('피아노 반주 파일 저장 완료!');
+});
+
+document.getElementById('btnPng').addEventListener('click', exportScorePng);
+document.getElementById('btnPrint').addEventListener('click', () => { stopPlayback(); window.print(); });
+
+const synthEl = document.getElementById('synthAudioPlayer');
+synthEl.addEventListener('ended', () => stopPlayback());
+synthEl.addEventListener('play', () => {
+  isPlaying = true;
+  const btn = document.getElementById('btnPlayScore');
+  btn.textContent = '■ 피아노 멈추기'; btn.classList.remove('btn-blue'); btn.classList.add('btn-stop');
+  if (rafId) cancelAnimationFrame(rafId); rafId = requestAnimationFrame(syncVisualHighlight);
+});
+synthEl.addEventListener('pause', () => {
+  if (!synthEl.ended) {
+    isPlaying = false; if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    const btn = document.getElementById('btnPlayScore');
+    btn.textContent = '▶ 이 악보 피아노로 듣기'; btn.classList.remove('btn-stop'); btn.classList.add('btn-blue');
+  }
+});
+
+// Modals
+document.getElementById('btnCloseSaveModal').addEventListener('click', () => document.getElementById('saveModalBg').classList.add('hidden'));
+document.getElementById('saveModalBg').addEventListener('click', e => { if (e.target.id === 'saveModalBg') document.getElementById('saveModalBg').classList.add('hidden'); });
+document.getElementById('btnModalPrint').addEventListener('click', () => { document.getElementById('saveModalBg').classList.add('hidden'); stopPlayback(); window.print(); });
+document.getElementById('btnModalShare').addEventListener('click', async () => {
+  if (!lastExportBlob || !navigator.share) return;
+  try {
+    const file = new File([lastExportBlob], lastExportFilename, { type: 'image/png' });
+    await navigator.share({ title: lastExportFilename, files: [file] });
+    showToast('저장/공유 완료!');
+  } catch (e) {
+    if (e && e.name !== 'AbortError') showToast('위 악보 사진을 꾹 눌러 저장해 주세요');
+  }
+});
+
+// PWA Install Button
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+document.getElementById('btnInstallApp').addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+  } else {
+    document.getElementById('installModalBg').classList.remove('hidden');
+  }
+});
+document.getElementById('btnCloseInstallModal').addEventListener('click', () => document.getElementById('installModalBg').classList.add('hidden'));
+document.getElementById('installModalBg').addEventListener('click', e => { if (e.target.id === 'installModalBg') document.getElementById('installModalBg').classList.add('hidden'); });
+
+// Admin panel
+document.getElementById('apiBaseInput').value = apiBase;
+document.getElementById('btnSaveApiBase').addEventListener('click', () => {
+  apiBase = document.getElementById('apiBaseInput').value.trim().replace(/\/+$/, '');
+  localStorage.setItem('mr_api_base', apiBase);
+  checkServer();
+});
+document.getElementById('cookieFileInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f || !serverReady) return;
+  const fd = new FormData(); fd.append('file', f);
+  try { await fetch(apiUrl('/api/cookies'), { method: 'POST', body: fd }); showToast('쿠키 등록 완료'); checkServer(); }
+  catch (err) { showToast('등록 실패'); }
+  e.target.value = '';
+});
+    const d = await r.json(); pollJob(d.job_id);
+  } catch (err) { setBusy(false); showToast('업로드 실패'); }
+  e.target.value = '';
+});
+
+// Register Service Worker (when served via http/https)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// Init
+renderScore();
+checkServer();
+</script>
+</body>
+</html>
