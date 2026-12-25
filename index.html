@@ -1339,10 +1339,6 @@ document.getElementById('cookieFileInput').addEventListener('change', async e =>
   catch (err) { showToast('등록 실패'); }
   e.target.value = '';
 });
-    const d = await r.json(); pollJob(d.job_id);
-  } catch (err) { setBusy(false); showToast('업로드 실패'); }
-  e.target.value = '';
-});
 
 // Register Service Worker (when served via http/https)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
